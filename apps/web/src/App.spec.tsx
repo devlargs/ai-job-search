@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import type { FeedItem, SourceId } from '@ai-job-search/shared';
-import { ListingRow, listingIdFromHash } from './App.js';
+import { ListingRow, listingIdFromHash, routeFromHash } from './App.js';
 
 function item(source: SourceId): FeedItem {
   return {
@@ -46,4 +46,24 @@ describe('listingIdFromHash', () => {
       expect(listingIdFromHash(hash)).toBeNull();
     },
   );
+});
+
+describe('routeFromHash', () => {
+  it.each([
+    ['#/sites', { view: 'sites' }],
+    ['#/sites/', { view: 'sites' }],
+    ['#/listings/abc123', { view: 'listing', id: 'abc123' }],
+    ['', { view: 'feed' }],
+    ['#/', { view: 'feed' }],
+    ['#/sitesx', { view: 'feed' }],
+  ])('routes %j', (hash, route) => {
+    expect(routeFromHash(hash)).toEqual(route);
+  });
+});
+
+describe('ListingRow eligibility chip', () => {
+  it('labels a PH-friendly listing', () => {
+    const html = renderToStaticMarkup(<ListingRow item={{ ...item('remotive'), eligibility: 'ph-friendly' }} />);
+    expect(html).toContain('>PH-friendly</span>');
+  });
 });

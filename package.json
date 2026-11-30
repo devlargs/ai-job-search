@@ -10,7 +10,8 @@
     "build": "pnpm --filter @ai-job-search/shared build && pnpm --filter @ai-job-search/web build && pnpm --filter @ai-job-search/api build",
     "start": "node apps/api/dist/main.js",
     "dev": "pnpm --filter @ai-job-search/shared build && pnpm --parallel --filter @ai-job-search/api --filter @ai-job-search/web dev",
-    "test": "pnpm -r test"
+    "test": "pnpm -r test",
+    "typecheck": "pnpm --filter @ai-job-search/shared build && pnpm -r typecheck"
   },
   "devDependencies": {
     "typescript": "~6.0.3"

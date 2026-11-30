@@ -5,6 +5,7 @@ import { EligibilityBadge } from './EligibilityBadge.js';
 import { ListingDetailView } from './ListingDetailView.js';
 import { PreferenceForm } from './PreferenceForm.js';
 import { ResumeStatusBanner } from './ResumeStatusBanner.js';
+import { SitesDirectory } from './SitesDirectory.js';
 import { SOURCE_LABEL } from './sources.js';
 
 type State =
@@ -51,12 +52,43 @@ export function listingIdFromHash(hash: string): string | null {
   }
 }
 
+export type Route = { view: 'feed' } | { view: 'sites' } | { view: 'listing'; id: string };
+
+/** The view a hash picks: `#/listings/<id>`, `#/sites`, or the feed for anything else. */
+export function routeFromHash(hash: string): Route {
+  const id = listingIdFromHash(hash);
+  if (id !== null) return { view: 'listing', id };
+  if (/^#\/sites\/?(?:[?#]|$)/.test(hash)) return { view: 'sites' };
+  return { view: 'feed' };
+}
+
+export function SiteHeader({ route }: { route: Route }) {
+  const current = route.view === 'sites' ? 'sites' : 'feed';
+  return (
+    <header className="site-header">
+      <div className="site-header-inner">
+        <a className="brand" href="#/">
+          <span className="brand-mark" aria-hidden="true">◎</span> WFH Finder
+        </a>
+        <nav aria-label="Main">
+          <a href="#/" aria-current={current === 'feed' ? 'page' : undefined}>
+            Job feed
+          </a>
+          <a href="#/sites" aria-current={current === 'sites' ? 'page' : undefined}>
+            Top 100 sites
+          </a>
+        </nav>
+      </div>
+    </header>
+  );
+}
+
 export function App() {
-  const [listingId, setListingId] = useState(() => listingIdFromHash(location.hash));
+  const [route, setRoute] = useState(() => routeFromHash(location.hash));
 
   useEffect(() => {
     const onHashChange = () => {
-      setListingId(listingIdFromHash(location.hash));
+      setRoute(routeFromHash(location.hash));
       window.scrollTo(0, 0);
       // Move focus to the new view's heading, as a page navigation would.
       requestAnimationFrame(() => document.querySelector<HTMLElement>('main h1')?.focus());
@@ -65,8 +97,14 @@ export function App() {
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
 
-  if (listingId !== null) return <ListingDetailView id={listingId} />;
-  return <Feed />;
+  return (
+    <>
+      <SiteHeader route={route} />
+      {route.view === 'listing' && <ListingDetailView key={route.id} id={route.id} />}
+      {route.view === 'sites' && <SitesDirectory />}
+      {route.view === 'feed' && <Feed />}
+    </>
+  );
 }
 
 function Feed() {
@@ -91,6 +129,7 @@ function Feed() {
   return (
     <main className="page">
       <h1 tabIndex={-1}>Job feed</h1>
+      <p className="lede">Remote jobs from five boards, with country-locked listings filtered out.</p>
       <PreferenceForm onSaved={() => setReload((n) => n + 1)} />
       {state.status === 'loading' && <p className="status">Loading listings…</p>}
       {state.status === 'error' && (

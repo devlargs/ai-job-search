@@ -14,6 +14,10 @@ Every listing links to its original posting and is marked "via <board>" in the f
 | [Himalayas](https://himalayas.app) | JSON API, newest 5 pages per run | 30 min | Apply uses `applicationLink` unchanged; show a visible link to Himalayas |
 | [Jobicy](https://jobicy.com) | JSON API, newest 50 per run | 30 min | Credit Jobicy with a direct link; apply goes to the job's `url` |
 
+## Top 100 work-from-home sites
+
+`http://localhost:3000/#/sites` lists 100 remote job sites picked for applying from the Philippines (`apps/web/src/remote-sites.ts`). Each one is labelled **Hires in PH**, **Open worldwide** or **Check each listing**, and you can search, filter by category, or show only the sites open to you.
+
 ## Prerequisites
 
 - Node.js 24 (`.nvmrc`; `engines` requires `>=24.9`)
@@ -41,6 +45,7 @@ pnpm install
 | `pnpm start` | Runs the built app (`node apps/api/dist/main.js`) on `localhost:3000` |
 | `pnpm dev` | Builds `shared`, then runs the API in watch mode and the Vite dev server (`localhost:5173`, proxies `/api` to `:3000`) |
 | `pnpm test` | Runs every workspace's Vitest suite. No test touches the network |
+| `pnpm typecheck` | Builds `shared`, then type-checks every workspace with `tsc --noEmit` |
 
 ## Layout
 

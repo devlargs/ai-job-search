@@ -81,6 +81,34 @@ describe('tagEligibility', () => {
     expect(tag({ text: 'We are a global leader' })).toBe('unknown');
   });
 
+  it.each(['Pakistan', 'India', 'Lahore, Pakistan', 'Bangladesh, Sri Lanka', 'Saudi Arabia'])(
+    'tags a single non-PH country "%s" as restricted',
+    (locationText) => {
+      expect(tag({ locationText })).toBe('restricted');
+    },
+  );
+
+  it('keeps a list that includes the Philippines ph-friendly', () => {
+    expect(tag({ locationText: 'Pakistan, India, Philippines' })).toBe('ph-friendly');
+  });
+
+  it.each([
+    'This role is open to Pakistani nationals only.',
+    'Pakistan only. Please do not apply from other countries.',
+    'We are hiring Indian citizens for this position.',
+  ])('tags nationality-locked description text as restricted: %s', (text) => {
+    expect(tag({ text })).toBe('restricted');
+  });
+
+  it('lets a nationality lock in the description beat an APAC description mention', () => {
+    expect(tag({ text: 'Remote across Asia. Pakistani nationals only.' })).toBe('restricted');
+  });
+
+  it('tags citizenship lead-ins as restricted unless they name the Philippines', () => {
+    expect(tag({ text: 'Applicants must be a citizen of Egypt.' })).toBe('restricted');
+    expect(tag({ text: 'Filipino citizens only.' })).toBe('ph-friendly');
+  });
+
   it('matches whole words only, case-insensitively', () => {
     expect(tag({ locationText: 'GLOBAL' })).toBe('worldwide');
     // "phone" and "asian" must not match "ph" or "asia"
